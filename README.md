@@ -1,54 +1,60 @@
-# Estilo Dorado — App móvil (Flutter)
+# Estilo Dorado
 
-Cliente móvil de la tienda **Estilo Dorado**, conectado al API Laravel y alineado con el flujo de compra de Angular.
+Sistema de ventas de la tienda **Estilo Dorado** (Cerro de Pasco). El cliente compra por la página web o por la aplicación del celular. La tienda administra productos, stock, pedidos, proveedores y reportes desde un panel web. Un asistente, **Dori**, recomienda productos y responde con información real de la tienda.
 
-> **Alcance:** esta app es solo **cliente** (catálogo, carrito, checkout, mis compras, cuenta).  
-> El **panel de administración** (productos, inventario, proveedores, reportes) se implementa en la **aplicación web** (Angular), según el informe del proyecto.
+El proyecto está dividido en tres repositorios. Los tres forman un solo sistema.
 
-## Flujo de compra (cliente)
+| Parte | Repositorio | Qué hace |
+| --- | --- | --- |
+| Tienda y administración | [EstiloDoradoAngular](https://github.com/gatitomatrix/EstiloDoradoAngular) | Página de la tienda y panel del administrador |
+| Servidor | [EstiloDoradoLaravel](https://github.com/gatitomatrix/EstiloDoradoLaravel) | Datos, pedidos, inventario, pagos, comprobantes, correos y Dori |
+| Aplicación móvil | [EstiloDoradoMovil](https://github.com/gatitomatrix/EstiloDoradoMovil) | La misma tienda en Android |
 
-1. **Inicio / catálogo** → detalle de producto → carrito  
-2. **Carrito** → Continuar compra (requiere login)  
-3. **Entrega** → Retiro en tienda **o** Envío Express (ubigeo + geocoding + mapa)  
-4. **Confirmar entrega** (costos: pickup S/0 · express S/20 − S/5 dto)  
-5. **Pago** — Efectivo (solo tienda) / Yape / Tarjeta + boleta o factura  
-6. **Compra exitosa** → PDF/XML/CDR si aplica  
-7. **Mis compras** (lista, detalle, pagar pendiente, cancelar si aplica)
+En línea:
 
-### API
+- Tienda: [https://estilodorado.net.pe](https://estilodorado.net.pe)
+- Servidor: [https://estilo-dorado-api.onrender.com/api](https://estilo-dorado-api.onrender.com/api)
+
+## Qué hace el cliente
+
+- Ver el catálogo, buscar productos y armar el carrito.
+- Crear una cuenta o entrar con Google.
+- Elegir recojo en tienda o envío (Pasco, Huancayo, Lima y Callao).
+- Pagar con tarjeta o Yape, o en efectivo al recoger en tienda.
+- Pedir boleta o factura cuando el pago es electrónico.
+- Ver sus compras, el estado del pedido y el comprobante.
+- Hablar con Dori para elegir un producto, revisar sus últimos pedidos o pedir el contacto de la tienda.
+
+## Qué hace la tienda
+
+El panel de administración está solo en la web. Ahí se puede:
+
+- Ver y actualizar productos. El stock no se cambia desde la ficha del producto.
+- Registrar entradas y ajustes de inventario. La salida se confirma cuando el pedido pasa a entregado. Si se cancela, el stock regresa.
+- Administrar proveedores y pedidos.
+- Activar o apagar una promoción.
+- Ver reportes por rango de fechas.
+- Revisar **Consultas Dori** (lo que preguntó cada cliente) e **Interés Dori** (qué productos se buscaron o se agregaron desde el chat).
+
+## Cómo se conectan
+
+La web y la aplicación no guardan la base de datos. Las dos llaman al servidor. El servidor guarda clientes, productos, pedidos, stock y las conversaciones de Dori.
+
+Los correos salen desde el servidor: bienvenida al crear la cuenta, código para recuperar la contraseña, aviso cuando la contraseña cambia y aviso en cada cambio de estado del pedido. Si el pago ya se hizo, el correo puede incluir el comprobante.
+
+## Dori
+
+Dori está en la tienda web y en la aplicación. Responde con productos del catálogo (foto, precio y stock) y el cliente puede agregarlos al carrito desde el chat. Si la persona inició sesión, le muestra sus últimos pedidos y el WhatsApp de la tienda. Si no ha entrado, no entrega datos de otros clientes ni el número de contacto.
+
+## Este repositorio
+
+Este repositorio es la **aplicación Android**. Hace el mismo recorrido del cliente que la web: catálogo, cuenta, carrito, entrega, pago y Mis compras, además de Dori. No incluye el panel de administración. Se conecta al servidor de [EstiloDoradoLaravel](https://github.com/gatitomatrix/EstiloDoradoLaravel).
+
+Para generarla e instalarla en un celular Android:
 
 ```bash
-# Emulador Android (default → http://10.0.2.2:8000/api)
-flutter run
-
-# Celular físico / backend remoto
-flutter run --dart-define=API_BASE=http://TU_IP:8000/api
+flutter pub get
+flutter build apk --release
 ```
 
-| Acción | Método | Ruta |
-|--------|--------|------|
-| Confirmar pedido | POST | `/api/pedidos/confirmar` |
-| Mis pedidos | GET | `/api/pedidos` |
-| Detalle pedido | GET | `/api/pedidos/{id}` |
-| Cancelar pendiente | POST | `/api/pedidos/{id}/cancelar` |
-| Pagar pendiente | POST | `/api/pedidos/{id}/pagar` |
-| Geo search / reverse | GET | `/api/geo/search`, `/api/geo/reverse` |
-
-### Nota Culqi
-
-En móvil el cobro es **simulado** (`tok_mobile_*` / `ype_mobile_*`) para validar pedido + comprobante (SUNAT beta). Integrar SDK Culqi cuando tengas claves reales.
-
-## Estructura
-
-```
-lib/
-  core/          # API, providers, modelos, tema
-  features/
-    auth/        # login, registro, recuperar
-    home/        # catálogo
-    products/    # detalle
-    cart/
-    checkout/    # entrega, mapa, pago
-    orders/      # mis compras, resumen, éxito
-    account/     # mi cuenta
-```
+El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`.
